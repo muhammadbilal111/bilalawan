@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bilal Awan · Video editor for coaches, founders and agencies</title>
+<meta name="description" content="Talking-head videos and shorts edited to bring you clients, not just views. Edited for Dan Martell, Kallaway and Chat History.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --night:#15233B;      /* page base: edit-suite navy */
+    --panel:#1C2D4A;      /* raised surfaces: timeline tracks */
+    --line:#2C4066;       /* track dividers */
+    --paper:#F2F4F7;      /* main text */
+    --muted:#A9B4C8;      /* secondary text */
+    --video:#9C8CF0;      /* video clips: long-form */
+    --audio:#4CC9A6;      /* audio clips / shorts */
+    --playhead:#F5B83D;   /* playhead + primary action */
+    --display:"Bricolage Grotesque", "Arial Narrow", system-ui, sans-serif;
+    --body:"Instrument Sans", system-ui, -apple-system, Segoe UI, sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--night);color:var(--paper);font:400 17px/1.6 var(--body);-webkit-font-smoothing:antialiased}
+  a{color:inherit}
+  img{max-width:100%;display:block}
+  :focus-visible{outline:3px solid var(--playhead);outline-offset:3px;border-radius:4px}
+  .wrap{width:min(1120px,100% - 40px);margin-inline:auto}
+
+  /* header */
+  .top{display:flex;justify-content:space-between;align-items:center;padding:22px 0}
+  .brand{font:700 20px/1 var(--display);letter-spacing:-.01em;text-decoration:none}
+  .brand small{display:block;font:500 13px/1.4 var(--body);color:var(--muted);letter-spacing:0;margin-top:4px}
+
+  .btn{display:inline-flex;align-items:center;gap:10px;padding:14px 22px;border-radius:999px;font:600 16px/1 var(--body);text-decoration:none;transition:transform .15s ease, background .15s ease}
+  .btn-main{background:var(--playhead);color:#1A1406}
+  .btn-main:hover{transform:translateY(-1px);background:#FFC85A}
+  .btn-ghost{border:1.5px solid var(--line);color:var(--paper)}
+  .btn-ghost:hover{border-color:var(--muted)}
+  .btn-small{padding:10px 16px;font-size:15px}
+
+  /* hero */
+  .hero{padding:56px 0 40px}
+  .hero h1{font:800 clamp(44px,7.4vw,96px)/.98 var(--display);letter-spacing:-.035em;margin:0;max-width:13ch}
+  .hero p{font-size:clamp(18px,2vw,21px);color:var(--muted);max-width:56ch;margin:28px 0 34px}
+  .hero p strong{color:var(--paper);font-weight:600}
+  .actions{display:flex;gap:12px;flex-wrap:wrap}
+
+  /* timeline: the one memorable moment */
+  .timeline{margin-top:64px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px 18px;position:relative;overflow:hidden}
+  .tl-head{display:flex;justify-content:space-between;color:var(--muted);font:500 13px/1 var(--body);padding:2px 4px 12px}
+  .tc{font-variant-numeric:tabular-nums;color:var(--playhead);font-weight:600}
+  .track{display:grid;grid-template-columns:34px 1fr;align-items:center;gap:10px;height:52px;border-top:1px solid var(--line)}
+  .track b{font:600 12px/1 var(--body);color:var(--muted)}
+  .lane{position:relative;height:38px}
+  .clip{position:absolute;top:0;bottom:0;border-radius:6px;padding:0 10px;display:flex;align-items:center;font:600 13px/1.1 var(--body);color:#1B1640;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .v .clip{background:var(--video)}
+  .a .clip{background:color-mix(in srgb, var(--audio) 28%, var(--panel));border:1px solid var(--audio);color:var(--audio)}
+  .wave{position:absolute;inset:6px 8px;display:flex;align-items:center;gap:2px}
+  .wave i{flex:1;background:var(--audio);border-radius:2px;opacity:.85}
+  .playhead{position:absolute;top:0;bottom:0;width:2px;background:var(--playhead);left:58px;box-shadow:0 0 0 1px rgba(245,184,61,.25)}
+  .playhead::before{content:"";position:absolute;top:0;left:-6px;border:7px solid transparent;border-top:9px solid var(--playhead)}
+  @media (prefers-reduced-motion:no-preference){
+    .playhead{animation:scrub 4.2s cubic-bezier(.45,.05,.3,1) .4s both}
+    @keyframes scrub{from{left:58px}to{left:calc(100% - 18px)}}
+  }
+
+  /* proof line */
+  .proof{display:flex;flex-wrap:wrap;gap:12px 40px;padding:34px 0 12px;color:var(--muted)}
+  .proof span strong{display:block;font:700 30px/1.1 var(--display);color:var(--paper);letter-spacing:-.02em}
+
+  section{padding:72px 0}
+  h2{font:700 clamp(30px,4vw,46px)/1.05 var(--display);letter-spacing:-.025em;margin:0 0 12px}
+  .lede{color:var(--muted);margin:0 0 36px;max-width:60ch}
+
+  /* work */
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:28px}
+  .work figure{margin:0}
+  .player{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#0D1626;border:0;padding:0;width:100%;cursor:pointer;display:block}
+  .player img{width:100%;height:100%;object-fit:cover;transition:transform .3s ease}
+  .player:hover img{transform:scale(1.03)}
+  .player .play{position:absolute;left:16px;bottom:16px;display:flex;align-items:center;gap:8px;background:rgba(21,35,59,.85);color:var(--paper);padding:9px 14px 9px 12px;border-radius:999px;font:600 14px/1 var(--body)}
+  .player .play::before{content:"";width:0;height:0;border-left:11px solid var(--playhead);border-top:7px solid transparent;border-bottom:7px solid transparent}
+  .player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  figcaption{padding:14px 2px 0}
+  figcaption strong{display:block;font:600 18px/1.35 var(--body)}
+  figcaption span{color:var(--muted);font-size:15px}
+  .tag{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px;vertical-align:1px}
+  .tag.v{background:var(--video)} .tag.s{background:var(--audio)}
+
+  .shorts{display:grid;grid-template-columns:minmax(220px,300px) 1fr;gap:40px;align-items:start}
+  .shorts .player{aspect-ratio:9/16}
+  .reels{list-style:none;padding:0;margin:0;border-top:1px solid var(--line)}
+  .reels li{border-bottom:1px solid var(--line)}
+  .reels a{display:flex;justify-content:space-between;padding:18px 4px;text-decoration:none;font-weight:500}
+  .reels a:hover{color:var(--audio)}
+  .reels a span{color:var(--muted)}
+
+  /* value + process */
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:56px}
+  .gets{list-style:none;padding:0;margin:0}
+  .gets li{padding:18px 0;border-top:1px solid var(--line)}
+  .gets li strong{display:block;font:600 19px/1.3 var(--body);margin-bottom:4px}
+  .gets li span{color:var(--muted)}
+  .steps{list-style:none;padding:0;margin:0;counter-reset:s}
+  .steps li{counter-increment:s;display:grid;grid-template-columns:52px 1fr;gap:14px;padding:18px 0;border-top:1px solid var(--line)}
+  .steps li::before{content:counter(s);font:700 28px/1 var(--display);color:var(--playhead)}
+  .steps strong{display:block;font:600 19px/1.3 var(--body);margin-bottom:4px}
+  .steps span{color:var(--muted)}
+
+  /* closing */
+  .close{text-align:left;padding:96px 0 72px;border-top:1px solid var(--line)}
+  .close h2{font-size:clamp(36px,5.5vw,68px);max-width:16ch;margin-bottom:28px}
+  footer{padding:28px 0 48px;color:var(--muted);font-size:14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+  footer a{text-decoration:none}
+  footer a:hover{color:var(--paper)}
+
+  @media (max-width:820px){
+    .grid,.two,.shorts{grid-template-columns:1fr}
+    .shorts .player{max-width:300px}
+    .hero{padding-top:28px}
+    .track{grid-template-columns:26px 1fr}
+    .clip.hide-sm{display:none}
+    .v .clip:nth-child(1){width:32%!important}
+    .v .clip:nth-child(2){left:33%!important;width:32%!important}
+    .v .clip:nth-child(3){left:66%!important;width:34%!important}
+    .clip{font-size:12px;padding:0 8px}
+    section{padding:56px 0}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="#">Bilal Awan<small>Video editor</small></a>
+    <a class="btn btn-main btn-small" href="mailto:mb441935@gmail.com?subject=Video%20editing">Email me</a>
+  </header>
+
+  <main>
+    <div class="hero">
+      <h1>Videos that bring you clients, not just views.</h1>
+      <p>I edit talking-head videos and shorts for <strong>coaches, founders and agencies</strong>. Strong hooks, tight pacing and a clear call to action, so the people watching turn into booked calls.</p>
+      <div class="actions">
+        <a class="btn btn-main" href="mailto:mb441935@gmail.com?subject=Video%20editing">Email me to start</a>
+        <a class="btn btn-ghost" href="#work">Watch the work</a>
+      </div>
+
+      <div class="timeline" aria-label="Editing timeline showing past clients">
+        <div class="tl-head"><span>Selected edits</span><span class="tc" id="tc">00:00:00:00</span></div>
+        <div class="track v"><b>V1</b>
+          <div class="lane">
+            <div class="clip" style="left:0;width:23%">Dan Martell</div>
+            <div class="clip" style="left:24%;width:21%">Kallaway</div>
+            <div class="clip" style="left:46%;width:19%">Chat History</div>
+            <div class="clip hide-sm" style="left:66%;width:16%">Prospeo</div>
+            <div class="clip hide-sm" style="left:83%;width:17%">Deya</div>
+          </div>
+        </div>
+        <div class="track a"><b>A1</b>
+          <div class="lane"><div class="clip" style="left:0;width:100%"><div class="wave" id="wave"></div></div></div>
+        </div>
+        <div class="playhead" aria-hidden="true"></div>
+      </div>
+
+      <div class="proof">
+        <span><strong>37M+</strong>views on videos I've edited</span>
+        <span><strong>3.2M</strong>subscribers on the biggest channel</span>
+        <span><strong>2–3 days</strong>from raw footage to first cut</span>
+      </div>
+    </div>
+
+    <section id="work" class="work">
+      <h2>Long-form edits</h2>
+      <p class="lede">Business and education videos where the job was the same: keep people watching until the offer.</p>
+      <div class="grid">
+        <figure>
+          <button class="player" data-id="h_yQswsXwhY" aria-label="Play Kallaway: Social Media Isn't Hard. It's Misunderstood.">
+            <img src="https://i.ytimg.com/vi/h_yQswsXwhY/hqdefault.jpg" alt="" loading="lazy"><span class="play">Play</span>
+          </button>
+          <figcaption><strong><span class="tag v"></span>Social Media Isn't Hard. It's Misunderstood.</strong><span>Kallaway · 20 min · 1.27M views</span></figcaption>
+        </figure>
+        <figure>
+          <button class="player" data-id="8akZ5Ahh6Ww" aria-label="Play Dan Martell: Do THIS to Make $10,000/month as a Beginner">
+            <img src="https://i.ytimg.com/vi/8akZ5Ahh6Ww/hqdefault.jpg" alt="" loading="lazy"><span class="play">Play</span>
+          </button>
+          <figcaption><strong><span class="tag v"></span>Do THIS to Make $10,000/month as a Beginner</strong><span>Dan Martell · 11 min · 256K views</span></figcaption>
+        </figure>
+        <figure>
+          <button class="player" data-id="N9MMZ41hGb0" aria-label="Play Prospeo: I Tried Hormozi's Email Strategy">
+            <img src="https://i.ytimg.com/vi/N9MMZ41hGb0/hqdefault.jpg" alt="" loading="lazy"><span class="play">Play</span>
+          </button>
+          <figcaption><strong><span class="tag v"></span>I Tried Hormozi's Email Strategy and Now I Regret Ignoring It</strong><span>Prospeo · 10 min</span></figcaption>
+        </figure>
+        <figure>
+          <button class="player" data-id="TSUJcXNE3t0" aria-label="Play Deya: how I found my $200K+ business idea">
+            <img src="https://i.ytimg.com/vi/TSUJcXNE3t0/hqdefault.jpg" alt="" loading="lazy"><span class="play">Play</span>
+          </button>
+          <figcaption><strong><span class="tag v"></span>How I found my $200K+ business idea</strong><span>Deya · 25 min · motion graphics</span></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="work">
+      <h2>Shorts and reels</h2>
+      <p class="lede">Vertical cuts built to stop the scroll in the first two seconds.</p>
+      <div class="shorts">
+        <figure>
+          <button class="player" data-id="mk1zJd9Rm4c" aria-label="Play Dan Martell short: What's the best AI tool right now?">
+            <img src="https://i.ytimg.com/vi/mk1zJd9Rm4c/hqdefault.jpg" alt="" loading="lazy"><span class="play">Play</span>
+          </button>
+          <figcaption><strong><span class="tag s"></span>What's the best AI tool right now?</strong><span>Dan Martell · 37 sec · 306K views</span></figcaption>
+        </figure>
+        <div>
+          <ul class="reels">
+            <li><a href="https://www.instagram.com/reel/DMNAR7HSmvt/" target="_blank" rel="noopener">Talking-head reel <span>Instagram</span></a></li>
+            <li><a href="https://www.instagram.com/reel/DL5VJS5SIFk/" target="_blank" rel="noopener">Podcast clip <span>Instagram</span></a></li>
+            <li><a href="https://www.instagram.com/reel/DL5IxWhSzDu/" target="_blank" rel="noopener">Podcast clip <span>Instagram</span></a></li>
+            <li><a href="https://www.instagram.com/reel/DL5CMdUSGGT/" target="_blank" rel="noopener">Podcast clip <span>Instagram</span></a></li>
+            <li><a href="https://www.instagram.com/bilalawan0118/" target="_blank" rel="noopener">All reels <span>@bilalawan0118</span></a></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="two">
+        <div>
+          <h2>What every edit includes</h2>
+          <ul class="gets">
+            <li><strong>A hook in the first 3 seconds</strong><span>The strongest line goes first, with text on screen.</span></li>
+            <li><strong>No dead air</strong><span>Pauses, repeats and slow parts are cut. Every cut has a reason.</span></li>
+            <li><strong>Visuals that explain</strong><span>Captions, B-roll, screenshots and simple graphics for each point.</span></li>
+            <li><strong>A clear next step</strong><span>Every video ends by sending viewers to your offer or booking link.</span></li>
+          </ul>
+        </div>
+        <div>
+          <h2>How it works</h2>
+          <ol class="steps">
+            <li><div><strong>Send your raw footage</strong><span>Google Drive, Dropbox or any link, plus your notes.</span></div></li>
+            <li><div><strong>First cut in 2–3 days</strong><span>Delivered on US hours, ready to review.</span></div></li>
+            <li><div><strong>Two rounds of changes</strong><span>Leave notes, and the fixes come back fast.</span></div></li>
+            <li><div><strong>Publish</strong><span>Final file plus a short cut for Reels and Shorts on request.</span></div></li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="close">
+      <h2>Send me your next raw video.</h2>
+      <div class="actions">
+        <a class="btn btn-main" href="mailto:mb441935@gmail.com?subject=Video%20editing">Email mb441935@gmail.com</a>
+        <a class="btn btn-ghost" href="https://www.instagram.com/bilalawan0118/" target="_blank" rel="noopener">Message on Instagram</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>Bilal Awan</span>
+    <span><a href="https://www.instagram.com/bilalawan0118/" target="_blank" rel="noopener">Instagram</a> &nbsp; <a href="mailto:mb441935@gmail.com">Email</a></span>
+  </footer>
+</div>
+
+<script>
+  // waveform bars (decorative)
+  const wave=document.getElementById('wave');
+  let seed=7;const rnd=()=>{seed=(seed*9301+49297)%233280;return seed/233280};
+  for(let i=0;i<90;i++){const b=document.createElement('i');b.style.height=(18+rnd()*80)+'%';wave.appendChild(b)}
+
+  // timecode follows the playhead scrub once on load
+  const tc=document.getElementById('tc');
+  const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const totalFrames=20*60*24; const dur=4200, delay=400;
+  const fmt=f=>{const fr=f%24,s=Math.floor(f/24)%60,m=Math.floor(f/1440)%60,h=Math.floor(f/86400);return [h,m,s,fr].map(n=>String(n).padStart(2,'0')).join(':')};
+  if(reduce){tc.textContent=fmt(totalFrames)}else{
+    const t0=performance.now()+delay;
+    const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+    const tick=now=>{const p=Math.min(Math.max((now-t0)/dur,0),1);tc.textContent=fmt(Math.round(ease(p)*totalFrames));if(p<1)requestAnimationFrame(tick)};
+    requestAnimationFrame(tick);
+  }
+
+  // click-to-play YouTube (loads the player only when asked)
+  document.querySelectorAll('.player').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      const f=document.createElement('iframe');
+      f.src='https://www.youtube-nocookie.com/embed/'+btn.dataset.id+'?autoplay=1&rel=0';
+      f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
+      f.title=btn.getAttribute('aria-label');
+      btn.innerHTML='';btn.appendChild(f);
+    },{once:true});
+  });
+</script>
+</body>
+</html>
