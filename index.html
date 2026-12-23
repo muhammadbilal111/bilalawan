@@ -514,6 +514,7 @@
   new IntersectionObserver(([e])=>st.classList.toggle('on',!e.isIntersecting&&e.boundingClientRect.top<0)).observe(ha);
 
 
+  const LEAD_ENDPOINT='https://formsubmit.co/ajax/mb441935@gmail.com';
   // lead form: send in the background, show a thank-you in place
   const lf=document.getElementById('leadform'),stt=document.getElementById('status'),sb=document.getElementById('sendbtn');
   lf.addEventListener('submit',async e=>{
@@ -523,15 +524,21 @@
     if(bad){stt.className='status err';stt.textContent='Please fill in: '+bad.previousElementSibling.firstChild.textContent.trim()+'.';bad.focus();return}
     if(lf._honey.value)return;
     sb.disabled=true;sb.textContent='Sending…';
-    try{
-      const r=await fetch('https://formsubmit.co/ajax/mb441935@gmail.com',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(lf)))});
-      const d=await r.json().catch(()=>({}));
-      if(!r.ok||String(d.success)==='false')throw new Error(d.message||'failed');
-      document.getElementById('formbox').innerHTML='<div class="done" role="status"><h3>Got it, thank you.</h3><p>I\'ll look at your channel and send your review within 24 hours. Keep an eye on your inbox.</p></div>';
-    }catch(err){
+    const data=Object.fromEntries(new FormData(lf));delete data._honey;
+    const thanks=()=>{document.getElementById('formbox').innerHTML='<div class="done" role="status"><h3>Got it, thank you.</h3><p>I\'ll look at your channel and send your review within 24 hours. Keep an eye on your inbox.</p></div>'};
+    const fallback=()=>{
+      const body=['Name: '+data.name,'Email: '+data.email,'WhatsApp/phone: '+(data.phone||'-'),'Channel: '+data.channel,'Sells: '+data.what_they_sell,'Videos/month: '+data.videos_per_month,'Budget: '+data.monthly_budget,'Message: '+(data.message||'-')].join('\n');
       sb.disabled=false;sb.textContent='Send me my free review';
-      stt.className='status err';stt.innerHTML='That didn\'t send. Please email me at <a href="mailto:mb441935@gmail.com">mb441935@gmail.com</a> instead.';
-    }
+      stt.className='status err';
+      stt.innerHTML='The form couldn\'t send just now. <a href="mailto:mb441935@gmail.com?subject='+encodeURIComponent('Free channel review')+'&body='+encodeURIComponent(body)+'">Tap here to send the same details by email</a> and I\'ll reply within 24 hours.';
+    };
+    const ctl=new AbortController();const timer=setTimeout(()=>ctl.abort(),15000);
+    try{
+      const r=await fetch(LEAD_ENDPOINT,{method:'POST',body:new URLSearchParams(data),signal:ctl.signal});
+      clearTimeout(timer);
+      if(!r.ok)throw new Error('failed');
+      thanks();
+    }catch(err){clearTimeout(timer);fallback();}
   });
 
   // click-to-play YouTube (loads the player only when asked)
